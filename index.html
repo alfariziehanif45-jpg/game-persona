@@ -18,54 +18,103 @@
     background: #000;
     overflow: hidden;
     overscroll-behavior: none;
-    touch-action: manipulation;
+    touch-action: none;
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
   }
-  #gameFrame {
+
+  /* #wrap = layar landscape. Kalau hape tegak, #wrap diputar 90 derajat. */
+  #wrap {
     position: fixed;
+    left: 50%;
+    top: 50%;
+    overflow: hidden;
+    background: #000;
+    transform-origin: center center;
+  }
+
+  /* Game dirender di "panggung" ukuran tetap lalu diskalakan pas ke layar,
+     jadi tata letaknya tidak berantakan walau layar pendek. */
+  #gameFrame {
+    position: absolute;
     left: 50%;
     top: 50%;
     border: 0;
     background: #000;
     transform-origin: center center;
+    will-change: transform;
   }
-  #fsBtn {
-    position: fixed;
-    right: 10px;
-    bottom: 10px;
-    z-index: 10;
-    padding: 10px 16px;
+
+  /* Tombol pengaturan kecil di tepi kiri */
+  #ctl {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  #ctl button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
     font: 700 14px/1 Arial, Helvetica, sans-serif;
-    letter-spacing: .5px;
     color: #000;
     background: #ffd800;
     border: 2px solid #fff;
     border-radius: 4px;
-    box-shadow: 3px 3px 0 #e4143c;
-    opacity: .92;
-    cursor: pointer;
+    box-shadow: 2px 2px 0 #e4143c;
+    opacity: .5;
   }
-  #fsBtn:active { transform: translate(1px, 1px); }
-  #fsBtn.hidden { display: none; }
+  #ctl button:active { opacity: 1; transform: translate(1px, 1px); }
+  #ctlTray { display: flex; gap: 6px; }
+  #ctlTray.hidden { display: none; }
 </style>
 </head>
 <body>
 
-<iframe id="gameFrame" allow="fullscreen; autoplay" allowfullscreen></iframe>
-<button id="fsBtn" type="button">⛶ LAYAR PENUH</button>
+<div id="wrap">
+  <iframe id="gameFrame" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <div id="ctl">
+    <button id="bToggle" type="button" title="Pengaturan">⚙</button>
+    <div id="ctlTray" class="hidden">
+      <button id="bFs" type="button" title="Layar penuh">⛶</button>
+      <button id="bMinus" type="button" title="Perkecil tampilan">A−</button>
+      <button id="bPlus" type="button" title="Perbesar tampilan">A+</button>
+      <button id="bUi" type="button" title="Ganti gaya tampilan">UI</button>
+      <button id="bWheel" type="button" title="Menu roda putar on/off">🎡</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
   /* ============================================================
-     1) ISI GAME (sama persis dengan index.html asli)
-        CSS & script dimuat sesuai urutan aslinya.
+     PENGATURAN
+     ============================================================ */
+  // Tinggi "panggung" game (px). Makin kecil = tampilan makin besar.
+  // Bisa diubah lewat tombol A− / A+ (tersimpan otomatis).
+  var STAGE_STEPS   = [360, 420, 480, 540, 600, 720];
+  var DEFAULT_INDEX = 2;   // 480
+
+  // true  = ikut memuat mobile_portrait.js (gaya hape tegak)
+  // false = tanpa file itu (lebih cocok untuk layar miring)
+  // Bisa diganti lewat tombol UI (tersimpan otomatis).
+  var DEFAULT_MOBILE_PORTRAIT = false;
+
+  /* ============================================================
+     ISI GAME (urutan sama dengan index.html asli)
      ============================================================ */
   var CSS = [
     'css/style.css',
     'css/p5.css'
   ];
 
-  var SCRIPTS = [
+  var SCRIPTS_BEFORE = [
     'js/systems/lang.js',
     'js/data/assets.js',
     'js/data/characters.js',
@@ -90,9 +139,31 @@
     'js/systems/archive.js',
     'js/systems/parallel_world.js',
     'js/data/personas_extra.js',
-    'js/systems/hub_p5.js',
-    'js/systems/mobile_portrait.js'
+    'js/systems/hub_p5.js'
   ];
+  var SCRIPT_MOBILE_PORTRAIT = 'js/systems/mobile_portrait.js';
+
+  /* ============================================================
+     PENYIMPANAN PENGATURAN
+     ============================================================ */
+  function store(key, val) { try { localStorage.setItem(key, String(val)); } catch (e) {} }
+  function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+  var stageIdx = DEFAULT_INDEX;
+  (function () {
+    var v = parseInt(load('pesona_stage_idx'), 10);
+    if (v >= 0 && v < STAGE_STEPS.length) stageIdx = v;
+  })();
+
+  var useMobilePortrait = DEFAULT_MOBILE_PORTRAIT;
+  (function () {
+    var v = load('pesona_mp');
+    if (v === '1') useMobilePortrait = true;
+    if (v === '0') useMobilePortrait = false;
+  })();
+
+  // Menu roda putar (judul game & layar LOAD). Bisa on/off lewat tombol 🎡.
+  var useWheel = load('pesona_wheel') !== '0';
 
   function buildGameHTML() {
     var h = '<!DOCTYPE html><html lang="id" translate="no"><head>' +
@@ -103,18 +174,18 @@
             '<title>PESONA - Multiverse Archive</title>';
     CSS.forEach(function (c) { h += '<link rel="stylesheet" href="' + c + '">'; });
     h += '</head><body><div id="app"></div>';
-    SCRIPTS.forEach(function (s) { h += '<script src="' + s + '"><\/script>'; });
+    SCRIPTS_BEFORE.forEach(function (s) { h += '<script src="' + s + '"><\/script>'; });
+    if (useMobilePortrait) h += '<script src="' + SCRIPT_MOBILE_PORTRAIT + '"><\/script>';
     h += '</body></html>';
     return h;
   }
 
   /* ============================================================
-     2) TAMPILAN MIRING (LANDSCAPE)
-        Hape tegak  -> game diputar 90 derajat.
-        Hape miring -> game tampil normal.
+     TAMPILAN MIRING + SKALA PANGGUNG
      ============================================================ */
+  var wrap  = document.getElementById('wrap');
   var frame = document.getElementById('gameFrame');
-  var btn   = document.getElementById('fsBtn');
+  var lastKey = '';
 
   function viewSize() {
     var vv = window.visualViewport;
@@ -126,17 +197,34 @@
 
   function layout() {
     var s = viewSize();
-    if (s.h > s.w) {
-      frame.style.width  = s.h + 'px';
-      frame.style.height = s.w + 'px';
-      frame.style.transform = 'translate(-50%, -50%) rotate(90deg)';
-    } else {
-      frame.style.width  = s.w + 'px';
-      frame.style.height = s.h + 'px';
-      frame.style.transform = 'translate(-50%, -50%)';
+    var portrait = s.h > s.w;
+
+    // Ukuran layar dalam posisi miring
+    var LW = portrait ? s.h : s.w;
+    var LH = portrait ? s.w : s.h;
+
+    wrap.style.width  = LW + 'px';
+    wrap.style.height = LH + 'px';
+    wrap.style.transform = 'translate(-50%, -50%)' + (portrait ? ' rotate(90deg)' : '');
+
+    // Panggung game: tinggi tetap, lebar mengikuti bentuk layar
+    var aspect = Math.min(2.6, Math.max(1.5, LW / LH));
+    var sh = STAGE_STEPS[stageIdx];
+    var sw = Math.round(sh * aspect);
+    var scale = Math.min(LW / sw, LH / sh);
+
+    var key = sw + 'x' + sh;
+    if (key !== lastKey) {          // ubah ukuran iframe hanya kalau memang berubah
+      frame.style.width  = sw + 'px';
+      frame.style.height = sh + 'px';
+      lastKey = key;
     }
+    frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
   }
 
+  /* ============================================================
+     LAYAR PENUH + KUNCI LANDSCAPE
+     ============================================================ */
   function goFullscreenLandscape() {
     var el  = document.documentElement;
     var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
@@ -154,48 +242,63 @@
     else { lockLandscape(); }
   }
 
-  btn.addEventListener('click', function () {
+  /* ============================================================
+     TOMBOL PENGATURAN
+     ============================================================ */
+  var tray = document.getElementById('ctlTray');
+  document.getElementById('bToggle').addEventListener('click', function () {
+    tray.classList.toggle('hidden');
+  });
+  document.getElementById('bFs').addEventListener('click', function () {
     goFullscreenLandscape();
-    btn.classList.add('hidden');
     setTimeout(layout, 300);
   });
+  document.getElementById('bMinus').addEventListener('click', function () {   // tampilan lebih kecil
+    if (stageIdx < STAGE_STEPS.length - 1) { stageIdx++; store('pesona_stage_idx', stageIdx); layout(); }
+  });
+  document.getElementById('bPlus').addEventListener('click', function () {    // tampilan lebih besar
+    if (stageIdx > 0) { stageIdx--; store('pesona_stage_idx', stageIdx); layout(); }
+  });
+  document.getElementById('bUi').addEventListener('click', function () {      // ganti gaya UI lalu muat ulang game
+    useMobilePortrait = !useMobilePortrait;
+    store('pesona_mp', useMobilePortrait ? '1' : '0');
+    frame.srcdoc = buildGameHTML();
+  });
 
-  function onFsChange() {
-    var inFs = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!inFs) btn.classList.remove('hidden');
-    setTimeout(layout, 200);
-  }
-  document.addEventListener('fullscreenchange', onFsChange);
-  document.addEventListener('webkitfullscreenchange', onFsChange);
+  document.getElementById('bWheel').addEventListener('click', function () {   // roda putar on/off
+    useWheel = !useWheel;
+    store('pesona_wheel', useWheel ? '1' : '0');
+    frame.srcdoc = buildGameHTML();
+  });
 
+  document.addEventListener('fullscreenchange', function () { setTimeout(layout, 200); });
+  document.addEventListener('webkitfullscreenchange', function () { setTimeout(layout, 200); });
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
 
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-  document.addEventListener('touchmove', function (e) {
-    if (e.touches && e.touches.length > 1) e.preventDefault();
-  }, { passive: false });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   /* ============================================================
-     3) JALANKAN
-     ============================================================ */
-  /* ============================================================
-     2b) PERBAIKAN SCROLL
-         Geser jari untuk scroll atas/bawah (dan kiri/kanan) di dalam game.
-         Dihitung dalam koordinat game, jadi tetap benar walau tampilan diputar.
+     SCROLL HALUS (geser jari = konten ikut jari, plus meluncur)
+     - jari turun -> konten turun, jari naik -> konten naik
+     - dihitung dalam koordinat game, jadi benar walau diputar/diskalakan
      ============================================================ */
   function fixScroll() {
-    var doc;
-    try { doc = frame.contentDocument; } catch (e) { return; }
+    var doc, win;
+    try { doc = frame.contentDocument; win = frame.contentWindow; } catch (e) { return; }
     if (!doc || !doc.head || doc.__scrollFixed) return;
     doc.__scrollFixed = true;
 
-    // Matikan scroll bawaan browser di dalam game (kita kendalikan sendiri)
     var st = doc.createElement('style');
-    st.textContent = '*{touch-action:none !important}' +
-                     'html,body{overscroll-behavior:none}';
+    st.textContent =
+      '*{touch-action:none !important;scroll-behavior:auto !important;-webkit-tap-highlight-color:transparent}' +
+      'html,body{overscroll-behavior:none}';
     doc.head.appendChild(st);
+
+    function now() { return win.performance.now(); }
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
     // Cari elemen yang bisa di-scroll dari elemen yang disentuh ke atas
     function scroller(start, axis) {
@@ -206,7 +309,7 @@
         if (el === doc.body || el === doc.documentElement) {
           return doc.scrollingElement || doc.documentElement;
         }
-        var cs = frame.contentWindow.getComputedStyle(el);
+        var cs = win.getComputedStyle(el);
         var ov = axis === 'y' ? cs.overflowY : cs.overflowX;
         if (ov === 'auto' || ov === 'scroll' || ov === 'overlay') return el;
       }
@@ -216,64 +319,512 @@
       return rb ? root : null;
     }
 
-    var sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, vx = 0, vy = 0;
-    var elX = null, elY = null;
-    var active = false, dragging = false, suppress = false, raf = 0;
+    var g = null;            // gesture yang sedang berjalan
+    var inertiaId = 0;
+    var suppressClick = false;
 
-    function fling() {
-      vx *= 0.95; vy *= 0.95;
-      if (Math.abs(vx) < 0.02 && Math.abs(vy) < 0.02) return;
-      if (elY) elY.scrollTop  -= vy * 16;
-      if (elX) elX.scrollLeft -= vx * 16;
-      raf = requestAnimationFrame(fling);
+    function stopInertia() {
+      if (inertiaId) { win.cancelAnimationFrame(inertiaId); inertiaId = 0; }
+    }
+
+    function axisInfo(el, axis) {
+      if (!el) return null;
+      return {
+        el: el,
+        max: axis === 'y' ? el.scrollHeight - el.clientHeight
+                          : el.scrollWidth  - el.clientWidth,
+        pos: axis === 'y' ? el.scrollTop : el.scrollLeft,
+        start: 0, finger0: 0, target: 0, v: 0
+      };
+    }
+    function setPos(a, axis, v) {
+      if (axis === 'y') a.el.scrollTop = v; else a.el.scrollLeft = v;
     }
 
     doc.addEventListener('touchstart', function (e) {
-      cancelAnimationFrame(raf);
-      if (e.touches.length !== 1) { active = false; return; }
+      stopInertia();
+      if (e.target && e.target.closest && e.target.closest('#pesonaWheel')) { g = null; return; }
+      if (e.touches.length !== 1) { g = null; return; }
       var t = e.touches[0];
-      sx = lx = t.clientX; sy = ly = t.clientY;
-      vx = vy = 0; lt = e.timeStamp;
-      dragging = false; active = true;
       var tg = e.target.nodeType === 1 ? e.target : e.target.parentElement;
-      elX = scroller(tg, 'x');
-      elY = scroller(tg, 'y');
+      g = {
+        sx: t.clientX, sy: t.clientY,
+        drag: false, raf: 0,
+        x: axisInfo(scroller(tg, 'x'), 'x'),
+        y: axisInfo(scroller(tg, 'y'), 'y'),
+        samples: []
+      };
+      if (g.x) g.x.el.style.willChange = 'scroll-position';
+      if (g.y) g.y.el.style.willChange = 'scroll-position';
     }, { passive: true, capture: true });
 
+    function applyFrame() {
+      if (!g) return;
+      g.raf = 0;
+      if (g.y) setPos(g.y, 'y', g.y.target);
+      if (g.x) setPos(g.x, 'x', g.x.target);
+    }
+
     doc.addEventListener('touchmove', function (e) {
-      if (!active || e.touches.length !== 1) return;
+      if (!g || e.touches.length !== 1) return;
       var t = e.touches[0];
-      if (!dragging) {
-        if (Math.abs(t.clientX - sx) < 8 && Math.abs(t.clientY - sy) < 8) return;
-        dragging = true;
+
+      if (!g.drag) {
+        if (Math.abs(t.clientX - g.sx) < 6 && Math.abs(t.clientY - g.sy) < 6) return;
+        g.drag = true;
+        if (g.y) { g.y.finger0 = t.clientY; g.y.start = g.y.el.scrollTop; }
+        if (g.x) { g.x.finger0 = t.clientX; g.x.start = g.x.el.scrollLeft; }
       }
-      var dx = t.clientX - lx, dy = t.clientY - ly;
-      var dt = Math.max(1, e.timeStamp - lt);
-      lx = t.clientX; ly = t.clientY; lt = e.timeStamp;
-      vx = dx / dt; vy = dy / dt;
-      if (elY) elY.scrollTop  -= dy;
-      if (elX) elX.scrollLeft -= dx;
-      if (elX || elY) e.preventDefault();
+
+      if (g.y) g.y.target = clamp(g.y.start - (t.clientY - g.y.finger0), 0, g.y.max);
+      if (g.x) g.x.target = clamp(g.x.start - (t.clientX - g.x.finger0), 0, g.x.max);
+
+      g.samples.push({ t: now(), x: t.clientX, y: t.clientY });
+      if (g.samples.length > 8) g.samples.shift();
+
+      if (g.x || g.y) {
+        e.preventDefault();
+        if (!g.raf) g.raf = win.requestAnimationFrame(applyFrame);   // satu tulis per frame
+      }
     }, { passive: false, capture: true });
 
     function endTouch() {
-      if (active && dragging && (elX || elY)) {
-        suppress = true;                       // jangan anggap geseran sebagai klik
-        setTimeout(function () { suppress = false; }, 350);
-        raf = requestAnimationFrame(fling);
+      if (!g) return;
+      var cur = g; g = null;
+      if (cur.raf) { win.cancelAnimationFrame(cur.raf); cur.raf = 0; applyFrame.call(null); }
+      if (cur.y) setPos(cur.y, 'y', cur.y.target);
+      if (cur.x) setPos(cur.x, 'x', cur.x.target);
+      if (!cur.drag || !(cur.x || cur.y)) return;
+
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 350);
+
+      // Kecepatan dari sampel 100ms terakhir
+      var n = now(), s = cur.samples, i = s.length - 1;
+      if (i < 1 || n - s[i].t > 80) return;           // jari berhenti dulu -> tidak meluncur
+      var j = i;
+      while (j > 0 && s[i].t - s[j - 1].t < 100) j--;
+      var dt = Math.max(1, s[i].t - s[j].t);
+      if (cur.y) cur.y.v = -(s[i].y - s[j].y) / dt;    // px per ms (arah scroll)
+      if (cur.x) cur.x.v = -(s[i].x - s[j].x) / dt;
+
+      var last = now();
+      function step() {
+        var tnow = now(), d = Math.min(40, tnow - last); last = tnow;
+        var decay = Math.exp(-d / 325);
+        var moving = false;
+        [['y', cur.y], ['x', cur.x]].forEach(function (p) {
+          var a = p[1]; if (!a) return;
+          a.v *= decay;
+          if (Math.abs(a.v) < 0.015) { a.v = 0; return; }
+          var np = a.target + a.v * d;
+          a.target = clamp(np, 0, a.max);
+          if (np !== a.target) a.v = 0;               // mentok ujung
+          setPos(a, p[0], a.target);
+          moving = true;
+        });
+        inertiaId = moving ? win.requestAnimationFrame(step) : 0;
       }
-      active = false;
+      inertiaId = win.requestAnimationFrame(step);
     }
     doc.addEventListener('touchend', endTouch, { passive: true, capture: true });
     doc.addEventListener('touchcancel', endTouch, { passive: true, capture: true });
 
+    // Geseran tidak dihitung sebagai klik tombol
     doc.addEventListener('click', function (e) {
-      if (suppress) { e.stopPropagation(); e.preventDefault(); suppress = false; }
+      if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; }
     }, true);
+
+    doc.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
-  frame.addEventListener('load', fixScroll);
+  /* ============================================================
+     MENU RODA PUTAR
+     Mengubah menu judul (NEW GAME / LOAD / HAPUS SAVE / BAHASA) dan daftar
+     di layar LOAD menjadi roda 3D yang berputar di tengah layar.
+     - geser atas/bawah  = memutar roda
+     - ketuk item tengah = memilih
+     - ketuk item lain   = memutar ke item itu
+     Pilihan diteruskan ke tombol asli game, jadi logika game tidak berubah.
+     ============================================================ */
+  function setupWheel() {
+    var doc, win;
+    try { doc = frame.contentDocument; win = frame.contentWindow; } catch (e) { return; }
+    if (!doc || !doc.head || doc.__wheelSetup) return;
+    doc.__wheelSetup = true;
 
+    var app = doc.getElementById('app') || doc.body;
+    var STEP = 30, R = 130;
+    var ITEM_PX = R * Math.sin(STEP * Math.PI / 180);
+    var wheel = null, loadMode = false, loadUntil = 0, scanTimer = 0, lastKey = null;
+
+    var st = doc.createElement('style');
+    st.textContent = [
+      '#pesonaWheel{position:fixed;left:50%;top:50%;width:min(86%,640px);height:min(90%,430px);',
+      'transform:translate(-50%,-50%);z-index:99999;perspective:620px;touch-action:none;',
+      '-webkit-user-select:none;user-select:none;cursor:pointer}',
+      '#pesonaWheel .pw-drum{position:absolute;left:0;top:50%;width:100%;height:0;',
+      'transform-style:preserve-3d;transform:translateZ(-' + R + 'px)}',
+      '#pesonaWheel .pw-item{position:absolute;left:0;top:0;width:100%;text-align:center;',
+      'backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity}',
+      '#pesonaWheel .pw-t{display:inline-block;max-width:92%;box-sizing:border-box;padding:.12em .55em .1em;',
+      "font:900 36px/1.15 Impact,'Arial Black','Helvetica Neue',Arial,sans-serif;letter-spacing:.07em;",
+      'text-transform:uppercase;color:#fff;background:#0a0a0a;border:2px solid #fff;',
+      'box-shadow:4px 4px 0 #e4143c;transform:skewX(-8deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#pesonaWheel .pw-item.sel .pw-t{color:#000;background:#fff;border-color:#000;',
+      'box-shadow:7px 7px 0 #e4143c,-3px -3px 0 #000}',
+      '#pesonaWheel .pw-item.go .pw-t{background:#e4143c;color:#fff;border-color:#fff}',
+      '#pesonaWheel .pw-mark{position:absolute;left:2%;top:50%;width:0;height:0;margin-top:-18px;',
+      'border-top:18px solid transparent;border-bottom:18px solid transparent;border-left:30px solid #e4143c;',
+      'filter:drop-shadow(2px 2px 0 #000)}',
+      '#pesonaWheel .pw-hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;',
+      'font:700 12px/1 Arial,sans-serif;letter-spacing:.15em;color:#fff;opacity:.7;text-shadow:1px 1px 0 #000}'
+    ].join('');
+    doc.head.appendChild(st);
+
+    function mod(a, n) { return ((a % n) + n) % n; }
+    function norm(s) { return (s || '').replace(/[^A-Za-z]/g, '').toUpperCase(); }
+    function isPtr(el) {
+      try { return win.getComputedStyle(el).cursor === 'pointer'; } catch (e) { return false; }
+    }
+    function center(el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    /* ---------- kirim event ke tombol asli game ---------- */
+    function evt(el, type) {
+      var c = center(el);
+      var o = { bubbles: true, cancelable: true, view: win, clientX: c.x, clientY: c.y,
+                button: 0, buttons: type.indexOf('down') >= 0 ? 1 : 0,
+                pointerType: 'mouse', isPrimary: true };
+      try {
+        var C = (type.indexOf('pointer') === 0 && win.PointerEvent) ? win.PointerEvent : win.MouseEvent;
+        el.dispatchEvent(new C(type, o));
+      } catch (e) {}
+    }
+    function hover(el) {
+      ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove'].forEach(function (t) { evt(el, t); });
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function press(el) {
+      ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(function (t) { evt(el, t); });
+      try { el.click(); } catch (e) {}
+    }
+    function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+    /* ---------- deteksi menu judul ---------- */
+    var TITLE_KEYS = [['NEWGAME', false], ['LOAD', false], ['HAPUSSAVE', false], ['BAHASA', true]];
+
+    function titleLabel(it) {
+      if (it.key === 'NEWGAME') return 'NEW GAME';
+      if (it.key === 'LOAD') return 'LOAD';
+      if (it.key === 'HAPUSSAVE') return 'HAPUS SAVE';
+      var raw = (it.el.textContent || '').replace(/\s+/g, '');
+      var m = raw.match(/^BAHASA:?(.*)$/i);
+      return 'BAHASA: ' + (m ? m[1].toUpperCase() : '');
+    }
+
+    function findTitle() {
+      var all = norm(app.textContent);
+      if (all.indexOf('NEWGAME') < 0 || all.indexOf('LOAD') < 0 || all.indexOf('HAPUSSAVE') < 0) return null;
+
+      var els = app.querySelectorAll('*');
+      var cand = {};
+      TITLE_KEYS.forEach(function (k) { cand[k[0]] = []; });
+
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.closest && el.closest('#pesonaWheel')) continue;
+        var n = norm(el.textContent);
+        if (!n || n.length > 40) continue;
+        for (var j = 0; j < TITLE_KEYS.length; j++) {
+          var k = TITLE_KEYS[j][0], pre = TITLE_KEYS[j][1];
+          if (n === k || (pre && n.indexOf(k) === 0 && n.length <= k.length + 16)) cand[k].push(el);
+        }
+      }
+
+      // ambil elemen terluar, utamakan yang bisa diklik (cursor pointer)
+      var chosen = {}, multi = [];
+      TITLE_KEYS.forEach(function (k) {
+        var list = cand[k[0]];
+        list = list.filter(function (e) { return !list.some(function (o) { return o !== e && o.contains(e); }); });
+        var ptr = list.filter(isPtr);
+        if (ptr.length) list = ptr;
+        if (list.length === 1) chosen[k[0]] = list[0];
+        else if (list.length > 1) multi.push([k[0], list]);
+      });
+
+      // kalau masih ada kembar (mis. judul besar "NEW GAME" di panel deskripsi),
+      // pilih yang paling dekat dengan menu lainnya
+      var keys = Object.keys(chosen);
+      if (multi.length && keys.length) {
+        var ax = 0, ay = 0;
+        keys.forEach(function (k) { var c = center(chosen[k]); ax += c.x; ay += c.y; });
+        ax /= keys.length; ay /= keys.length;
+        multi.forEach(function (m) {
+          var best = null, bd = 1e12;
+          m[1].forEach(function (e) {
+            var c = center(e), d = (c.x - ax) * (c.x - ax) + (c.y - ay) * (c.y - ay);
+            if (d < bd) { bd = d; best = e; }
+          });
+          chosen[m[0]] = best;
+        });
+      }
+
+      if (!chosen.NEWGAME || !chosen.LOAD || !chosen.HAPUSSAVE) return null;
+
+      var items = [];
+      TITLE_KEYS.forEach(function (k) {
+        if (chosen[k[0]]) items.push({ el: chosen[k[0]], key: k[0] });
+      });
+      items.forEach(function (it) { it.label = titleLabel(it); });
+      return { items: items, exclude: items.map(function (it) { return it.el; }) };
+    }
+
+    /* ---------- deteksi daftar umum (layar LOAD) ---------- */
+    function findGroup(excl) {
+      var els = app.querySelectorAll('*');
+      var parents = [], lists = [];
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.closest && el.closest('#pesonaWheel')) continue;
+        if (!isPtr(el)) continue;
+        var p = el.parentElement;
+        if (!p || isPtr(p)) continue;
+        if (excl && excl.some(function (x) { return x === el || x.contains(el) || el.contains(x); })) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 20 || r.height < 12) continue;
+        var k = parents.indexOf(p);
+        if (k < 0) { parents.push(p); lists.push([el]); } else lists[k].push(el);
+      }
+      var best = null;
+      lists.forEach(function (l) {
+        if (l.length >= 2 && l.length <= 14 && (!best || l.length > best.length)) best = l;
+      });
+      if (!best) return null;
+      var items = best.map(function (el, i) {
+        var t = (el.innerText || el.textContent || '').split(/\n+/)
+          .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 2).join(' · ');
+        if (!t) t = 'ITEM ' + (i + 1);
+        if (t.length > 30) t = t.slice(0, 29) + '…';
+        return { el: el, key: 'G' + i, label: t };
+      });
+      return { items: items, exclude: [] };
+    }
+
+    /* ---------- roda ---------- */
+    function render() {
+      var w = wheel; if (!w) return;
+      var n = w.items.length;
+      for (var i = 0; i < n; i++) {
+        var d = i - w.pos;
+        d = mod(d + n / 2, n) - n / 2;
+        var ang = d * STEP, a = Math.abs(ang), node = w.nodes[i];
+        if (a > 78) { node.style.display = 'none'; continue; }
+        node.style.display = '';
+        node.style.opacity = (0.2 + 0.8 * Math.max(0, 1 - a / 80)).toFixed(3);
+        node.style.transform = 'translateY(-50%) rotateX(' + (-ang).toFixed(2) + 'deg) translateZ(' + R + 'px)';
+        if (a < 15) node.classList.add('sel'); else node.classList.remove('sel');
+      }
+    }
+
+    function notify() {
+      var w = wheel; if (!w) return;
+      var cur = mod(Math.round(w.pos), w.items.length);
+      if (cur !== w.cur) {
+        w.cur = cur;
+        lastKey = w.items[cur].key;
+        hover(w.items[cur].el);        // supaya deskripsi di game ikut berubah
+        buzz(8);
+      }
+    }
+
+    function tick(ts) {
+      var w = wheel; if (!w) return;
+      w.raf = 0;
+      var dt = Math.min(50, ts - (w.last || ts)); w.last = ts;
+      if (!w.drag) {
+        var diff = w.target - w.pos;
+        if (Math.abs(diff) < 0.002) w.pos = w.target;
+        else w.pos += diff * (1 - Math.exp(-dt / 85));
+      }
+      render(); notify();
+      if (w.drag || w.pos !== w.target) w.raf = win.requestAnimationFrame(tick);
+      else w.last = 0;
+    }
+    function kick() {
+      if (wheel && !wheel.raf) { wheel.last = 0; wheel.raf = win.requestAnimationFrame(tick); }
+    }
+
+    function activate() {
+      var w = wheel; if (!w) return;
+      var i = mod(Math.round(w.pos), w.items.length), it = w.items[i], node = w.nodes[i];
+      node.classList.add('go');
+      if (w.type === 'title' && it.key === 'LOAD') { loadMode = true; loadUntil = win.performance.now() + 20000; }
+      buzz(20);
+      win.setTimeout(function () {
+        node.classList.remove('go');
+        press(it.el);
+        win.setTimeout(scan, 250);
+      }, 160);
+    }
+
+    function tapIndex(idx) {
+      var w = wheel; if (!w) return;
+      var n = w.items.length, base = Math.round(w.pos);
+      var delta = mod(idx - base, n);
+      if (delta > n / 2) delta -= n;
+      if (delta === 0) activate();
+      else { w.target = base + delta; kick(); }
+    }
+
+    function bind(root) {
+      root.addEventListener('pointerdown', function (e) {
+        var w = wheel; if (!w) return;
+        e.preventDefault();
+        try { root.setPointerCapture(e.pointerId); } catch (x) {}
+        var t = win.performance.now();
+        w.drag = { id: e.pointerId, y0: e.clientY, pos0: w.pos, moved: false,
+                   samples: [{ t: t, y: e.clientY }], tapEl: e.target };
+        w.target = w.pos; kick();
+      });
+      root.addEventListener('pointermove', function (e) {
+        var w = wheel, d = w && w.drag;
+        if (!d || e.pointerId !== d.id) return;
+        var dy = e.clientY - d.y0;
+        if (Math.abs(dy) > 8) d.moved = true;
+        if (d.moved) { w.pos = d.pos0 - dy / ITEM_PX; w.target = w.pos; }
+        d.samples.push({ t: win.performance.now(), y: e.clientY });
+        if (d.samples.length > 8) d.samples.shift();
+        e.preventDefault();
+      });
+      function up(e) {
+        var w = wheel, d = w && w.drag;
+        if (!d || e.pointerId !== d.id) return;
+        w.drag = null;
+        try { root.releasePointerCapture(e.pointerId); } catch (x) {}
+        if (!d.moved) {
+          var it = d.tapEl && d.tapEl.closest ? d.tapEl.closest('.pw-item') : null;
+          if (it) tapIndex(parseInt(it.getAttribute('data-i'), 10)); else kick();
+          return;
+        }
+        var s = d.samples, i = s.length - 1, v = 0;
+        if (i > 0 && win.performance.now() - s[i].t < 80) {
+          var j = i;
+          while (j > 0 && s[i].t - s[j - 1].t < 100) j--;
+          var dt = Math.max(1, s[i].t - s[j].t);
+          v = -(s[i].y - s[j].y) / (ITEM_PX * dt);
+        }
+        w.target = Math.round(w.pos + v * 240);
+        kick();
+      }
+      root.addEventListener('pointerup', up);
+      root.addEventListener('pointercancel', up);
+    }
+
+    function destroy() {
+      if (!wheel) return;
+      if (wheel.raf) win.cancelAnimationFrame(wheel.raf);
+      if (wheel.root.parentNode) wheel.root.parentNode.removeChild(wheel.root);
+      wheel = null;
+    }
+
+    function buildWheel(type, found) {
+      destroy();
+      var root = doc.createElement('div'); root.id = 'pesonaWheel';
+      var drum = doc.createElement('div'); drum.className = 'pw-drum';
+      var nodes = [], startIdx = 0;
+
+      found.items.forEach(function (it, i) {
+        var d = doc.createElement('div'); d.className = 'pw-item'; d.setAttribute('data-i', i);
+        var t = doc.createElement('span'); t.className = 'pw-t'; t.textContent = it.label;
+        d.appendChild(t); drum.appendChild(d); nodes.push(d);
+        // sembunyikan tombol asli (tetap ada & bisa dipicu lewat kode)
+        it.el.style.setProperty('opacity', '0', 'important');
+        it.el.style.setProperty('pointer-events', 'none', 'important');
+        if (type === 'title' && it.key === lastKey) startIdx = i;
+      });
+      root.appendChild(drum);
+
+      var mark = doc.createElement('div'); mark.className = 'pw-mark'; root.appendChild(mark);
+      var hint = doc.createElement('div'); hint.className = 'pw-hint';
+      hint.textContent = '▲ ▼ GESER  •  KETUK UNTUK MEMILIH'; root.appendChild(hint);
+      doc.body.appendChild(root);
+
+      wheel = { type: type, items: found.items, exclude: found.exclude, nodes: nodes, root: root,
+                pos: startIdx, target: startIdx, cur: -1, raf: 0, last: 0, drag: null };
+      bind(root);
+      render(); notify();
+    }
+
+    function refreshLabels() {
+      var w = wheel; if (!w || w.type !== 'title') return;
+      w.items.forEach(function (it, i) {
+        var l = titleLabel(it), t = w.nodes[i].firstChild;
+        if (t && t.textContent !== l) { t.textContent = l; it.label = l; }
+      });
+    }
+
+    function scan() {
+      var now = win.performance.now();
+      if (loadMode && now > loadUntil) loadMode = false;
+
+      if (wheel) {
+        var alive = wheel.items.every(function (it) { return it.el.isConnected; });
+        if (alive) {
+          refreshLabels();
+          if (wheel.type === 'title' && loadMode) {       // layar LOAD muncul di atas judul
+            var g1 = findGroup(wheel.exclude);
+            if (g1) buildWheel('group', g1);
+          }
+          return;
+        }
+        var wasGroup = wheel.type === 'group';
+        destroy();
+        if (wasGroup) loadMode = false;
+      }
+
+      var t = findTitle();
+      if (t) { buildWheel('title', t); return; }
+      if (loadMode) {
+        var g = findGroup(null);
+        if (g) buildWheel('group', g);
+      }
+    }
+
+    function schedule() {
+      if (scanTimer) return;
+      scanTimer = win.setTimeout(function () {
+        scanTimer = 0;
+        try { scan(); } catch (e) {}
+      }, 120);
+    }
+
+    // Keyboard (untuk tes di komputer)
+    doc.addEventListener('keydown', function (e) {
+      if (!wheel) return;
+      if (e.key === 'ArrowDown') { wheel.target = Math.round(wheel.pos) + 1; kick(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { wheel.target = Math.round(wheel.pos) - 1; kick(); e.preventDefault(); }
+      else if (e.key === 'Enter') { activate(); e.preventDefault(); }
+    });
+
+    try {
+      new win.MutationObserver(schedule).observe(app, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
+    win.setInterval(function () { try { scan(); } catch (e) {} }, 1500);
+    win.setTimeout(schedule, 300);
+    win.setTimeout(schedule, 1000);
+  }
+
+  frame.addEventListener('load', function () {
+    fixScroll();
+    if (useWheel) { try { setupWheel(); } catch (e) {} }
+  });
+
+  /* ============================================================
+     JALANKAN
+     ============================================================ */
   layout();
   frame.srcdoc = buildGameHTML();
 })();
