@@ -2,41 +2,187 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="google" content="notranslate">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <title>PESONA - Multiverse Archive</title>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/p5.css">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #gameFrame {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    border: 0;
+    background: #000;
+    transform-origin: center center;
+  }
+  #fsBtn {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    z-index: 10;
+    padding: 10px 16px;
+    font: 700 14px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .5px;
+    color: #000;
+    background: #ffd800;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 #e4143c;
+    opacity: .92;
+    cursor: pointer;
+  }
+  #fsBtn:active { transform: translate(1px, 1px); }
+  #fsBtn.hidden { display: none; }
+</style>
 </head>
 <body>
-<div id="app"></div>
 
-<script src="js/systems/lang.js"></script>
-<script src="js/data/assets.js"></script>
-<script src="js/data/characters.js"></script>
-<script src="js/data/Enemies.js"></script>
-<script src="js/data/chapters.js"></script>
-<script src="js/data/chapters_episodes.js"></script>
-<script src="js/data/Side.js"></script>
-<script src="js/systems/Save.js"></script>
-<script src="js/systems/Story.js"></script>
-<script src="js/systems/Battle.js"></script>
-<script src="js/systems/arcana.js"></script>
-<script src="js/main.js"></script>
+<iframe id="gameFrame" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<button id="fsBtn" type="button">⛶ LAYAR PENUH</button>
 
-<script src="js/systems/DialogUI.js"></script>
-<script src="js/systems/deathworld.js"></script>
-<script src="js/systems/finale.js"></script>
-<script src="js/systems/deathworld_fase50.js"></script>
-<script src="js/systems/dungeon_extra.js"></script>
-<script src="js/systems/dungeon_elizabeth.js"></script>
-<script src="js/systems/fusion.js"></script>
-<script src="js/systems/ma_core.js"></script>
-<script src="js/systems/archive.js"></script>
-<script src="js/systems/parallel_world.js"></script>
-<script src="js/data/personas_extra.js"></script>
-<script src="js/systems/hub_p5.js"></script>
-<script src="js/systems/mobile_portrait.js"></script>
+<script>
+(function () {
+  /* ============================================================
+     1) ISI GAME (sama persis dengan index.html asli)
+        CSS & script dimuat sesuai urutan aslinya.
+     ============================================================ */
+  var CSS = [
+    'css/style.css',
+    'css/p5.css'
+  ];
+
+  var SCRIPTS = [
+    'js/systems/lang.js',
+    'js/data/assets.js',
+    'js/data/characters.js',
+    'js/data/Enemies.js',
+    'js/data/chapters.js',
+    'js/data/chapters_episodes.js',
+    'js/data/Side.js',
+    'js/systems/Save.js',
+    'js/systems/Story.js',
+    'js/systems/Battle.js',
+    'js/systems/arcana.js',
+    'js/main.js',
+
+    'js/systems/DialogUI.js',
+    'js/systems/deathworld.js',
+    'js/systems/finale.js',
+    'js/systems/deathworld_fase50.js',
+    'js/systems/dungeon_extra.js',
+    'js/systems/dungeon_elizabeth.js',
+    'js/systems/fusion.js',
+    'js/systems/ma_core.js',
+    'js/systems/archive.js',
+    'js/systems/parallel_world.js',
+    'js/data/personas_extra.js',
+    'js/systems/hub_p5.js',
+    'js/systems/mobile_portrait.js'
+  ];
+
+  function buildGameHTML() {
+    var h = '<!DOCTYPE html><html lang="id" translate="no"><head>' +
+            '<meta charset="UTF-8">' +
+            '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<meta name="google" content="notranslate">' +
+            '<link rel="manifest" href="manifest.webmanifest">' +
+            '<title>PESONA - Multiverse Archive</title>';
+    CSS.forEach(function (c) { h += '<link rel="stylesheet" href="' + c + '">'; });
+    h += '</head><body><div id="app"></div>';
+    SCRIPTS.forEach(function (s) { h += '<script src="' + s + '"><\/script>'; });
+    h += '</body></html>';
+    return h;
+  }
+
+  /* ============================================================
+     2) TAMPILAN MIRING (LANDSCAPE)
+        Hape tegak  -> game diputar 90 derajat.
+        Hape miring -> game tampil normal.
+     ============================================================ */
+  var frame = document.getElementById('gameFrame');
+  var btn   = document.getElementById('fsBtn');
+
+  function viewSize() {
+    var vv = window.visualViewport;
+    return {
+      w: Math.round(vv ? vv.width  : window.innerWidth),
+      h: Math.round(vv ? vv.height : window.innerHeight)
+    };
+  }
+
+  function layout() {
+    var s = viewSize();
+    if (s.h > s.w) {
+      frame.style.width  = s.h + 'px';
+      frame.style.height = s.w + 'px';
+      frame.style.transform = 'translate(-50%, -50%) rotate(90deg)';
+    } else {
+      frame.style.width  = s.w + 'px';
+      frame.style.height = s.h + 'px';
+      frame.style.transform = 'translate(-50%, -50%)';
+    }
+  }
+
+  function goFullscreenLandscape() {
+    var el  = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    var p;
+    try { p = req ? req.call(el) : null; } catch (e) { p = null; }
+
+    function lockLandscape() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(function () {});
+        }
+      } catch (e) {}
+    }
+    if (p && p.then) { p.then(lockLandscape).catch(function () {}); }
+    else { lockLandscape(); }
+  }
+
+  btn.addEventListener('click', function () {
+    goFullscreenLandscape();
+    btn.classList.add('hidden');
+    setTimeout(layout, 300);
+  });
+
+  function onFsChange() {
+    var inFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!inFs) btn.classList.remove('hidden');
+    setTimeout(layout, 200);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+
+  /* ============================================================
+     3) JALANKAN
+     ============================================================ */
+  layout();
+  frame.srcdoc = buildGameHTML();
+})();
+</script>
 </body>
 </html>
