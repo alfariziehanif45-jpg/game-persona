@@ -26,7 +26,9 @@ vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,
 const css=`
 html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;background:#000!important;-webkit-text-size-adjust:100%;touch-action:manipulation}
 html.mp body{position:fixed!important;inset:0!important}
-html.mp #app{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:var(--vh,100dvh)!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:hidden!important;transform:none!important;aspect-ratio:auto!important}
+html.mp #app{position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;inset:auto!important;top:0!important;left:0!important;width:var(--aw,100vw)!important;height:var(--ah,100vh)!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:hidden!important;transform:none!important;aspect-ratio:auto!important}
+/* HP dipegang landscape: putar seluruh game 90 derajat supaya tetap tampil portrait */
+html.mp.mpr #app{transform-origin:0 0!important;transform:translateX(var(--ah,100vw)) rotate(90deg)!important}
 html.mp *{-webkit-tap-highlight-color:transparent}
 
 /* ===== HUB ===== */
@@ -106,6 +108,45 @@ html.mp body #app .cs .cl{flex:0 0 auto!important;width:100%!important;max-heigh
 html.mp body #app .cs .cr{flex:1 1 0!important;min-height:0!important;width:100%!important;overflow-y:auto!important;padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
 html.mp body #app .cs .cp{flex-wrap:wrap!important}
 html.mp body #app .cs .eph{font-size:14px!important;margin:10px 0 2px 4px!important;padding:2px 12px!important}
+
+/* ===== UMUM: #app dari style.css punya padding & min-height 100vh ===== */
+html.mp body #app{padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))!important;min-height:0!important}
+html.mp body #app .hb{margin:calc(-6px - env(safe-area-inset-top)) -8px calc(-6px - env(safe-area-inset-bottom))!important;width:calc(100% + 16px)!important;height:calc(100% + 12px + env(safe-area-inset-top) + env(safe-area-inset-bottom))!important}
+html.mp body #app button{min-width:0!important;font-size:15px!important;padding:8px 18px 8px 12px!important;margin:2px!important}
+html.mp body #app .hb button,html.mp body #app .end button,html.mp body #app .cs button{margin:0}
+html.mp body #app .logo{font-size:clamp(44px,18vw,90px)!important;margin:16px 0 0!important}
+html.mp body #app .sub{font-size:13px!important;margin:4px 0 14px!important}
+html.mp body #app .banner{font-size:20px!important;padding:4px 16px!important}
+
+/* ===== BATTLE (.stage / .foes / .hud) ===== */
+html.mp body #app .stage{height:100%!important;min-height:0!important;justify-content:space-between!important;gap:4px!important;overflow:hidden!important}
+html.mp body #app .foes{flex-wrap:wrap!important;gap:6px!important;margin-top:4px!important;flex:1 1 auto;align-content:center!important;min-height:0}
+html.mp body #app .foe{flex:1 1 28%!important;min-width:0!important;max-width:48%!important;margin-top:46px!important;padding:6px 8px!important;border-bottom-width:5px!important}
+html.mp body #app .foe .tag{font-size:14px!important}
+html.mp body #app .fs{width:96px!important;height:120px!important;margin:-54px auto 4px!important}
+html.mp body #app .em{font-size:56px!important;margin:-44px auto 4px!important}
+html.mp body #app .dmg{font-size:22px!important}
+html.mp body #app .log{font-size:11px!important;min-height:0!important;height:16vh!important;max-height:16vh!important;overflow-y:auto!important;margin:4px 0!important;padding:4px 10px!important}
+html.mp body #app .hud{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:6px!important}
+html.mp body #app .cmd{flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important;width:100%!important}
+html.mp body #app .cmd button{flex:1 1 30%!important;font-size:14px!important;padding:8px 6px!important;text-align:center!important;clip-path:none!important;margin:0!important}
+html.mp body #app .cmd button:first-child{flex:1 1 100%!important;font-size:18px!important;min-width:0!important}
+html.mp body #app .cmd button:hover:not(:disabled){transform:none!important}
+html.mp body #app .party{display:flex!important;flex-wrap:wrap!important;gap:4px!important;min-width:0!important;width:100%!important}
+html.mp body #app .pc{flex:1 1 46%!important;max-width:49%!important;margin:0!important;padding:3px 8px!important;font-size:12px!important;border-left-width:6px!important}
+html.mp body #app .pc.on{transform:skew(-8deg)!important;box-shadow:0 0 0 2px #fff}
+html.mp body #app .pc small{font-size:10px!important}
+html.mp body #app .spr.pt{width:34px!important;height:34px!important;margin-right:6px!important}
+html.mp body #app .card{max-width:100%!important;font-size:13px!important;padding:4px 10px!important}
+
+/* ===== DIALOG / CERITA (.scene / .dlg / .dp) ===== */
+html.mp body #app .scene{min-height:0!important;height:100%!important}
+html.mp body #app .dlg{width:96vw!important;max-width:96vw!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;min-height:0!important;padding:22px 14px 10px!important;border-width:3px!important;box-shadow:5px 5px #e5173f!important}
+html.mp body #app .dlg .who,html.mp .dlg .who{font-size:15px!important;top:-16px!important;left:12px!important;padding:1px 16px!important}
+html.mp body .dlg p{font-size:15px!important;min-height:48px!important}
+html.mp body .dlg{width:96vw!important;max-width:96vw!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:22px 14px 10px!important;min-height:0!important}
+html.mp body #app .dp{left:0!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;width:70vw!important;height:min(48vh,460px)!important}
+html.mp body #app .dp:not(.ok){width:110px!important;height:140px!important}
 `;
 const st=document.createElement('style');st.id='mobile-portrait';st.textContent=css;document.head.appendChild(st);
 
@@ -113,8 +154,13 @@ const st=document.createElement('style');st.id='mobile-portrait';st.textContent=
 const root=document.documentElement;
 const fit=()=>{
  const h=window.innerHeight,w=window.innerWidth;
+ const phone=Math.min(w,h)<=600&&(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window);
+ const land=w>h,rot=phone&&land;           /* HP + landscape = putar game 90 derajat */
  root.style.setProperty('--vh',h+'px');
- root.classList.toggle('mp',h>w);          /* portrait */
+ root.style.setProperty('--aw',(rot?h:w)+'px');   /* lebar game */
+ root.style.setProperty('--ah',(rot?w:h)+'px');   /* tinggi game */
+ root.classList.toggle('mp',!land||rot);   /* mode portrait (asli atau hasil putar) */
+ root.classList.toggle('mpr',rot);
  /* pindahkan style ke paling akhir <head> supaya tetap menang atas CSS lain */
  if(st.parentNode&&st.nextSibling)document.head.appendChild(st)};
 fit();
