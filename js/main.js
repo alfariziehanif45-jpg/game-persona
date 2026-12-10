@@ -539,7 +539,7 @@ function chapters(){const S=G.state,cur=S.ch*3+S.st;
   return e?`<div class="eph" style="align-self:flex-start;display:block;margin:20px 0 4px 10px;padding:4px 22px;background:#e60012;color:#fff;font:italic 400 24px Impact,sans-serif;letter-spacing:2px;border:2px solid #fff;box-shadow:5px 5px 0 #000;transform:skewX(-10deg)">EPISODE ${e.id} &bull; ${e.t.toUpperCase()}</div>`:''};
  A().innerHTML=`<div class="wipe"></div><div class="cs"><div class="cl"><div class="cc"></div><div class="ci"><div class="tb2">CHAPTER SELECT</div><div id="cd">Arahkan kursor ke chapter.</div></div></div><div class="cr">${G.CHAPTERS.map((c,i)=>epHead(i)+`<div class="cp ${i*3>cur?'lock':''}" data-i="${i}"><div class="cn">${String(i+1).padStart(2,'0')}</div><div class="ct">${G.rn(c.t,i)}</div><div class="sb">${[0,1,2].map(k=>`<button data-c="${i}" data-s="${k}" ${i*3+k>cur?'disabled':''}>${k==2?'BOSS':'STAGE '+(k+1)}</button>`).join('')}</div></div>`).join('')}<button id="bk">Kembali</button></div></div>`;
  $('bk').onclick=hub;
- A().querySelectorAll('.cp').forEach(e=>e.onmouseenter=()=>{const i=+e.dataset.i,c=G.CHAPTERS[i],ep=G.epOf?G.epOf(i):null;
+ A().querySelectorAll('.cp').forEach(e=>e.onmouseenter=e.onclick=()=>{const i=+e.dataset.i,c=G.CHAPTERS[i],ep=G.epOf?G.epOf(i):null;
   $('cd').innerHTML=`${ep?`<small>EPISODE ${ep.id} &bull; ${ep.t}</small><br>`:''}<b>CHAPTER ${i+1}</b><br>${c.t}<br><small>"${c.blurb||c.intro[0][1]}"<br>Boss: ${c.boss}</small>`});
  A().querySelectorAll('.sb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,k=+b.dataset.s;k==0?G.dialog(G.CHAPTERS[i].intro,()=>stage(i,k)):stage(i,k)})}
 menu();
