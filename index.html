@@ -180,6 +180,100 @@
   /* ============================================================
      3) JALANKAN
      ============================================================ */
+  /* ============================================================
+     2b) PERBAIKAN SCROLL
+         Geser jari untuk scroll atas/bawah (dan kiri/kanan) di dalam game.
+         Dihitung dalam koordinat game, jadi tetap benar walau tampilan diputar.
+     ============================================================ */
+  function fixScroll() {
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head || doc.__scrollFixed) return;
+    doc.__scrollFixed = true;
+
+    // Matikan scroll bawaan browser di dalam game (kita kendalikan sendiri)
+    var st = doc.createElement('style');
+    st.textContent = '*{touch-action:none !important}' +
+                     'html,body{overscroll-behavior:none}';
+    doc.head.appendChild(st);
+
+    // Cari elemen yang bisa di-scroll dari elemen yang disentuh ke atas
+    function scroller(start, axis) {
+      for (var el = start; el && el.nodeType === 1; el = el.parentElement) {
+        var big = axis === 'y' ? el.scrollHeight > el.clientHeight + 1
+                               : el.scrollWidth  > el.clientWidth  + 1;
+        if (!big) continue;
+        if (el === doc.body || el === doc.documentElement) {
+          return doc.scrollingElement || doc.documentElement;
+        }
+        var cs = frame.contentWindow.getComputedStyle(el);
+        var ov = axis === 'y' ? cs.overflowY : cs.overflowX;
+        if (ov === 'auto' || ov === 'scroll' || ov === 'overlay') return el;
+      }
+      var root = doc.scrollingElement || doc.documentElement;
+      var rb = axis === 'y' ? root.scrollHeight > root.clientHeight + 1
+                            : root.scrollWidth  > root.clientWidth  + 1;
+      return rb ? root : null;
+    }
+
+    var sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, vx = 0, vy = 0;
+    var elX = null, elY = null;
+    var active = false, dragging = false, suppress = false, raf = 0;
+
+    function fling() {
+      vx *= 0.95; vy *= 0.95;
+      if (Math.abs(vx) < 0.02 && Math.abs(vy) < 0.02) return;
+      if (elY) elY.scrollTop  -= vy * 16;
+      if (elX) elX.scrollLeft -= vx * 16;
+      raf = requestAnimationFrame(fling);
+    }
+
+    doc.addEventListener('touchstart', function (e) {
+      cancelAnimationFrame(raf);
+      if (e.touches.length !== 1) { active = false; return; }
+      var t = e.touches[0];
+      sx = lx = t.clientX; sy = ly = t.clientY;
+      vx = vy = 0; lt = e.timeStamp;
+      dragging = false; active = true;
+      var tg = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+      elX = scroller(tg, 'x');
+      elY = scroller(tg, 'y');
+    }, { passive: true, capture: true });
+
+    doc.addEventListener('touchmove', function (e) {
+      if (!active || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      if (!dragging) {
+        if (Math.abs(t.clientX - sx) < 8 && Math.abs(t.clientY - sy) < 8) return;
+        dragging = true;
+      }
+      var dx = t.clientX - lx, dy = t.clientY - ly;
+      var dt = Math.max(1, e.timeStamp - lt);
+      lx = t.clientX; ly = t.clientY; lt = e.timeStamp;
+      vx = dx / dt; vy = dy / dt;
+      if (elY) elY.scrollTop  -= dy;
+      if (elX) elX.scrollLeft -= dx;
+      if (elX || elY) e.preventDefault();
+    }, { passive: false, capture: true });
+
+    function endTouch() {
+      if (active && dragging && (elX || elY)) {
+        suppress = true;                       // jangan anggap geseran sebagai klik
+        setTimeout(function () { suppress = false; }, 350);
+        raf = requestAnimationFrame(fling);
+      }
+      active = false;
+    }
+    doc.addEventListener('touchend', endTouch, { passive: true, capture: true });
+    doc.addEventListener('touchcancel', endTouch, { passive: true, capture: true });
+
+    doc.addEventListener('click', function (e) {
+      if (suppress) { e.stopPropagation(); e.preventDefault(); suppress = false; }
+    }, true);
+  }
+
+  frame.addEventListener('load', fixScroll);
+
   layout();
   frame.srcdoc = buildGameHTML();
 })();
