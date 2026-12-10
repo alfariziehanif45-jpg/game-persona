@@ -255,6 +255,56 @@ G.tLabel=t=>({iblis:'Iblis',malaikat:'Malaikat',dewa:'Dewa',pahlawan:'Pahlawan D
 #app .hb ::-webkit-scrollbar{width:10px}#app .hb ::-webkit-scrollbar-track{background:#000}#app .hb ::-webkit-scrollbar-thumb{background:#e60012;border:2px solid #000}
 @keyframes hbIn{from{opacity:0;translate:-60px 0}}
 ${nth}`;document.head.appendChild(st)})();
+/* ===== MENU TAB DI ATAS (BUKAN DI TENGAH) =====
+   Override layout: daftar tab (STATUS, TEAM, SKILL, ... ARCHIVE) dan sidebar rata ATAS, bisa di-scroll
+   kalau tabnya banyak. Style ini selalu dipindah ke paling akhir <head> tiap hub() dibuka,
+   supaya menang atas CSS dari file lain (deathworld.js, fuse, dll) yang memusatkan menu. */
+G.pinTop=()=>{let st=document.getElementById('hub-top');
+ if(!st){st=document.createElement('style');st.id='hub-top';st.textContent=`
+#app .hb .hbt{align-items:flex-start!important;align-content:flex-start!important;justify-content:flex-start!important}
+#app .hb .tabs{align-self:flex-start!important;align-items:flex-start!important;align-content:flex-start!important;justify-content:flex-start!important;margin-top:0!important;margin-bottom:auto!important;top:0!important;bottom:auto!important;max-height:100%!important;overflow-y:auto!important}
+#app .hb .hbm{align-items:stretch!important;align-content:flex-start!important}
+#app .hb .hbs{justify-content:flex-start!important;align-items:stretch!important;align-content:flex-start!important;margin-top:0!important;top:0!important;overflow-y:auto!important}
+#app .hb .hbs>*{margin-top:0}
+#app .hb .hbs>.por{margin-top:auto!important}
+#app .hb .hbp{align-content:start!important;align-items:start!important;justify-content:start!important}
+#app .hb .hbp,#app .hb .hbs{scroll-behavior:auto}
+#app .hb .hbp.pg{display:flex!important;flex-direction:row-reverse!important;flex-wrap:wrap!important;align-items:flex-start!important;align-content:flex-start!important;justify-content:flex-start!important;gap:30px 22px!important;padding:16px 36px 40px 28px!important;flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;direction:ltr!important}
+#app .hb .hbp.pg>.pc{flex:0 0 158px!important;width:158px!important;max-width:158px!important;margin:0!important}
+#app .hb .hbp.pg>.dtl,#app .hb .hbp.pg>.kc{flex:0 0 100%!important;width:100%!important;max-width:100%!important}
+#app .hb .hbm{width:100%!important}
+#app .hb .hbm.pgm{flex-direction:column!important}
+#app .hb .hbm.pgm>.hbs{flex:0 0 auto!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;align-content:flex-start!important;gap:10px 14px!important;padding:12px 28px!important;overflow:visible!important}
+#app .hb .hbm.pgm>.hbs .por{display:none!important}
+#app .hb .hbm.pgm>.hbs .si{flex:0 0 auto!important}
+#app .hb .hbm.pgm>.hbs .hbh{flex:0 0 auto!important;width:auto!important}
+#app .hb .hbm.pgm>.hbp.pg{flex:1 1 auto!important;width:100%!important;max-width:100%!important}
+#app .hb .hbs{flex:0 0 280px!important;width:280px!important;max-width:280px!important}
+#app .hb .dtl{grid-column:1/-1;position:sticky;top:0;z-index:6;display:block;min-height:70px;padding:8px 22px 10px;background:#000;border:3px solid #fff;box-shadow:6px 6px 0 #e60012;transform:skewX(-6deg);font:700 14px/1.45 'Trebuchet MS',Arial,sans-serif;font-style:normal;color:#eee}
+#app .hb .dtl b{display:block;font:italic 400 26px/1.1 Impact,'Arial Narrow Bold',sans-serif;color:#fff;text-shadow:2px 2px 0 #e60012}
+#app .hb .pc{position:relative;display:flex;flex-direction:column;align-items:stretch;height:228px;background:#111;border:3px solid #fff;box-shadow:6px 6px 0 #000;transform:skewX(-4deg) rotate(-1.2deg);cursor:pointer;overflow:hidden;animation:hbIn .3s backwards;transition:.14s}
+#app .hb .pc:nth-child(3n+2){transform:skewX(-4deg) rotate(1deg)}
+#app .hb .pc:hover{transform:skewX(-4deg) translateY(-8px) scale(1.05);z-index:4;box-shadow:0 0 0 3px #ffd400,8px 8px 0 #e60012}
+#app .hb .pc.eq{border-color:#ffd400;box-shadow:6px 6px 0 #ffd400}
+#app .hb .pc.dim{opacity:.7}
+#app .hb .pk{position:absolute;top:6px;left:6px;z-index:2;background:#ffd400;color:#000;font:italic 400 11px Impact,sans-serif;font-style:italic;padding:1px 8px;transform:skewX(-10deg);max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app .hb .pi{flex:1;display:flex;align-items:center;justify-content:center;font-size:62px;font-style:normal;background:radial-gradient(circle at 50% 38%,#e60012,#2a0004);text-shadow:0 5px 0 rgba(0,0,0,.55)}
+#app .hb .pn{background:#000;color:#fff;font-size:16px;line-height:1.1;text-align:center;padding:5px 4px 1px;height:36px;overflow:hidden;text-shadow:2px 2px 0 #e60012}
+#app .hb .ps{background:#000;color:#ffd400;font-size:12px;text-align:center;letter-spacing:2px;font-style:normal}
+#app .hb .pm{background:#000;color:#ccc;font:700 10px/1.3 'Trebuchet MS',Arial,sans-serif;font-style:normal;text-align:center;padding:1px 4px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .hb .pa{background:#000;display:flex;justify-content:center;padding:0 6px 7px;min-height:32px}
+#app .hb .pa .bb{font-size:13px;padding:2px 10px;box-shadow:3px 3px 0 #333}
+#app .hb .pc.c-iblis .pi{background:radial-gradient(circle at 50% 38%,#9b2fd0,#1a0525)}
+#app .hb .pc.c-malaikat .pi{background:radial-gradient(circle at 50% 38%,#e8c547,#3a2c05)}
+#app .hb .pc.c-dewa .pi{background:radial-gradient(circle at 50% 38%,#2d8cf0,#06182f)}
+#app .hb .pc.c-pahlawan .pi{background:radial-gradient(circle at 50% 38%,#2fc06b,#05220f)}
+#app .hb .pc.c-khusus .pi{background:radial-gradient(circle at 50% 38%,#ff3fa4,#2a0518)}
+#app .hb .pc.c-item .pi{background:radial-gradient(circle at 50% 38%,#19b5b5,#032525)}
+#app .hb .pc.c-dg .pi{background:radial-gradient(circle at 50% 38%,#777,#111)}
+#app .hb .pc.c-side .pi{background:radial-gradient(circle at 50% 38%,#ff9a2a,#2a1203)}`}
+ document.head.appendChild(st);   /* appendChild memindahkan ke paling akhir = prioritas tertinggi */
+ const sc=document.querySelector('#app .hb .hbp'),sb=document.querySelector('#app .hb .hbs'),tb=document.querySelector('#app .hb .tabs');
+ [sc,sb,tb].forEach(e=>{if(e)e.scrollTop=e===sc?e.scrollTop:0})};
 const A=()=>document.getElementById('app'),$=id=>document.getElementById(id);
 G.rn=(t,seed=0)=>[...G.T(t)].map((ch,i)=>{if(ch==' ')return'<span class="sp"></span>';const r=(i*7+seed*13+ch.charCodeAt(0))%9,st=['w','b','r','w','b','n','w','r','b'][r],f=['Impact','Georgia','Arial Black','Courier New','Trebuchet MS'][(r+i)%5],rot=((r*5+i*3)%13)-6,sz=1+((r+i)%4)*.08;return`<span class="rl ${st}" style="font-family:${f};transform:rotate(${rot}deg) scale(${sz})">${ch}</span>`}).join('');
 function ttl(sub,items){A().innerHTML=`<div class="ttl"><div class="tr"></div><div class="stars"></div><div class="tt">${G.rn('PESONA')}</div><div class="tb">${sub}</div><div class="tm">${items.map((it,k)=>`<button class="ti" data-k="${k}" ${it.dis?'disabled':''}>${G.rn(it.t,k)}</button>`).join('')}</div><div class="tc" id="tc"></div><div class="tp">&#9675; Back &nbsp; &#10005; Confirm</div></div>`;
@@ -314,50 +364,69 @@ const SHOP=[
  ['Rainbow Candy',220,1,'rainc','ATK & DEF tim naik 3 ronde','Permen pelangi. Serangan dan pertahanan seluruh tim meningkat selama 3 ronde.'],
  ['Time Sand',300,1,'timesand','Reset cooldown semua skill tim','Pasir waktu yang membuat semua skill dan persona seluruh tim langsung siap dipakai lagi.'],
  ['Spark Battery',350,1,'spark','Isi gauge ALL-OUT +50%','Baterai kilat yang mengisi setengah gauge ALL-OUT. Cepat siap menyerbu bersama.']];
-const TABS=[['status','STATUS'],['team','TEAM'],['skill','SKILL'],['persona','PERSONA'],['shop','SHOP'],['dungeon','DUNGEON'],['side','SIDE'],['chapter','CHAPTER']];
+const TABS=[['status','STATUS'],['team','TEAM'],['skill','SKILL'],['persona','PERSONA'],['arcana','ARCANA'],['shop','SHOP'],['dungeon','DUNGEON'],['side','SIDE'],['chapter','CHAPTER']];
 /* label episode (aman kalau chapters_episodes.js belum dimuat) */
 const epTag=ci=>G.epTag?G.epTag(ci):'',epLabel=ci=>G.epLabel?G.epLabel(ci):'';
 function hub(){G.capLv&&G.capLv();G.ensureEx&&G.ensureEx();G.altCheck&&G.altCheck();const S=G.state,U=G.ui,done=!G.CHAPTERS[S.ch],c=G.CHAPTERS[S.ch]||G.CHAPTERS[G.CHAPTERS.length-1];S.yen=S.yen||0;
  if(done&&!U.free)return ending();   /* cerita tamat: tampilkan layar ENDING, hub penuh hanya lewat tombol LANJUT BEBAS */
  if(!S.lv[U.sel])U.sel='kael';const ch=U.sel,l=S.lv[ch].l,C=G.CHARS[ch],own=Object.keys(G.CHARS).filter(k=>S.lv[k]);
  const li=(k,t,on)=>{const sp=G.spr('characters',k,'pt');return`<button class="si ${on?'on':''}" data-k="${k}">${sp?`<span class="pw">${sp}</span>`:''}<b>${t}</b></button>`},kc=(n,t,d,x,w,cls)=>`<div class="kc ${w?'wide':''} ${cls||''}"><b>${n}</b><span>${t}</span><small>${d}</small>${x||''}</div>`,bar=(v,m,c)=>`<div class="bar ${c||''}"><i style="width:${Math.max(4,Math.min(100,v/m*100))}%"></i></div>`;
- const side=U.tab=='team'?Object.keys(G.CHARS).filter(k=>k!='altkael'||S.lv[k]).map(k=>li(k,G.CHARS[k].n+(S.party.includes(k)?' \u2713':S.lv[k]?'':' \u{1F512}'),S.party.includes(k))).join(''):['status','skill','persona','shop'].includes(U.tab)?own.map(k=>li(k,G.CHARS[k].n,k==ch)).join(''):'';
+ const side=U.tab=='team'?Object.keys(G.CHARS).filter(k=>k!='altkael'||S.lv[k]).map(k=>li(k,G.CHARS[k].n+(S.party.includes(k)?' \u2713':S.lv[k]?'':' \u{1F512}'),S.party.includes(k))).join(''):['status','skill','persona','arcana','shop'].includes(U.tab)?own.map(k=>li(k,G.CHARS[k].n,k==ch)).join(''):'';
  const hd=side?'<div class="hbh">PROTAGONIS</div>':'',ps0=side&&U.tab!='team'?G.spr('characters',ch,'pt'):'',por=ps0?`<div class="por">${ps0}</div>`:'';
  const side2=G.SIDE.filter(x=>S.ch>=x.after&&!S.side[x.id]);let cards='';
  /* ----- LOADOUT: tombol BAWA / DIBAWA untuk skill & persona (maks G.LIMIT) ----- */
- const eqBtn=(kind,m)=>m.free?'<button class="bb" disabled>SELALU AKTIF</button>':`<button class="bb ${m.eq?'eqb':''}" data-eq="${kind}:${m.id}">${m.eq?'\u2713 DIBAWA (LEPAS)':'BAWA'}</button>`;
+ const eqBtn=(kind,m)=>m.free?'<button class="bb" disabled>AKTIF</button>':`<button class="bb ${m.eq?'eqb':''}" data-eq="${kind}:${m.id}">${m.eq?'\u2713 DIBAWA':'BAWA'}</button>`;
  const slotCard=(kind,nm)=>{const n=G.eqCount(ch,kind),mx=G.eqMax(kind);return kc('\u2605',`SLOT ${nm} ${n}/${mx}`,`Hanya yang berstatus DIBAWA yang bisa dipakai di battle. Maksimal ${mx} ${nm.toLowerCase()} (yang bertanda SELALU AKTIF tidak dihitung).`,bar(n,mx),1,n>=mx?'eq':'')};
  const khas=x=>x.only&&x.only.includes(ch)?'\u2605 KHAS ':'';
+ U.f=U.f||'all';
+ const kn=k=>(G.KIND&&G.KIND[k])||k||'-',INFO=[],
+  pc=o=>{INFO.push(`<b>${o.ic||''} ${o.nm}</b>${o.info||''}`);return`<div class="pc ${o.cls||''}" data-i="${INFO.length-1}"><i class="pk">${o.tag||''}</i><div class="pi">${o.ic||''}</div><div class="pn">${o.nm}</div>${o.stars?`<div class="ps">${o.stars}</div>`:''}<div class="pm">${o.meta||''}</div><div class="pa">${o.btn||''}</div></div>`},
+  stars=p=>{const n=p>=100?5:p>=85?4:p>=65?3:p>=45?2:1;return'\u2605'.repeat(n)+'\u2606'.repeat(5-n)},
+  kIc=k=>{const t=k+' '+kn(k);return /fire|api/i.test(t)?'\u{1F525}':/\bice\b|\bes\b|beku|frost/i.test(t)?'\u2744\uFE0F':/elec|petir|volt/i.test(t)?'\u26A1':/wind|angin/i.test(t)?'\u{1F32A}\uFE0F':/light|bless|cahaya|suci/i.test(t)?'\u2728':/dark|curse|gelap|kutuk/i.test(t)?'\u{1F311}':/heal|pulih/i.test(t)?'\u{1F49A}':'\u2694\uFE0F'},
+  IIC={items:'\u{1F9EA}',hipot:'\u2697\uFE0F',megapot:'\u{1F48A}',spitems:'\u{1F964}',ether:'\u{1F537}',spmega:'\u{1F376}',grsp:'\u{1F379}',elixir:'\u{1F34E}',megaelx:'\u{1F3FA}',panacea:'\u{1F33F}',grpot:'\u{1F331}',grmega:'\u{1F340}',grelx:'\u26B1\uFE0F',revive:'\u{1F496}',mrevive:'\u{1F49E}',reviveall:'\u{1F47C}',atkc:'\u{1F36C}',defc:'\u{1F36D}',rainc:'\u{1F308}',timesand:'\u23F3',spark:'\u{1F50B}'},
+  PT=['all','iblis','malaikat','dewa','pahlawan','khusus'],
+  dtl='<div class="dtl" id="dtl"><b>ARAHKAN KURSOR</b>Pilih sebuah kartu untuk melihat detailnya.</div>',
+  flt=()=>kc('--','FILTER','',`<div>${PT.map(k=>`<button class="bb ${U.f==k?'on':''}" data-f="${k}">${k=='all'?'SEMUA':G.tLabel(k).toUpperCase()}</button>`).join('')}</div>`,1);
  if(U.tab=='status')cards=kc('01','LEVEL '+l+(l>=G.MAXLV?' (MAX)':''),`Protagonis: ${C.n} &bull; ${l>=G.MAXLV?'LEVEL MAKSIMAL, EXP tidak bertambah lagi':`EXP ${S.lv[ch].x}/${G.need(l)}`}`,l>=G.MAXLV?bar(1,1):bar(S.lv[ch].x,G.need(l)),1)+[['hp',400],['sp',200],['atk',100],['def',60]].map(([k,m],i)=>kc('0'+(i+2),k.toUpperCase(),G.stat(ch,l,k),bar(G.stat(ch,l,k),m,k))).join('');
  if(U.tab=='team')cards=S.party.map((k,i)=>kc('0'+(i+1),G.CHARS[k].n,'LV '+S.lv[k].l)).join('')+kc('--','KLIK NAMA DI KIRI','Aktif/nonaktifkan protagonis (maks 4)','',1);
- if(U.tab=='skill')cards=slotCard('skill','SKILL')+(ch=='altkael'?kc('\u{1F525}','\u2605 PHOENIX (BAWAAN)',`Pasif, SELALU AKTIF. Saat HP habis ia bangkit dengan ${Math.round(G.PHOENIX.heal*100)}% HP dan ATK/DEF naik tiap bangkit. Hanya ${G.PHOENIX.max}x per battle; setelah itu Alternate Kael gugur.`,'<button class="bb" disabled>SELALU AKTIF</button>',1,'eq'):'')+G.moves(ch,'skill',true).map((m,i)=>kc('0'+(i+1),khas(m)+m.n,`${G.KIND[m.k]} &bull; Power ${Math.round(m.pow*(1+.13*(l-1)))} &bull; ${m.sp} SP &bull; CD ${m.cd||0}`,(m.d?`<small>${m.d}</small>`:'')+eqBtn('skill',m),0,m.eq?'eq':'dim')).join('')+kc('--','ATTACK / GUARD','ATTACK = ATK x 2 &bull; GUARD = DEF x2 dan +4 SP')+kc('--','BELI SKILL BARU','Buka tab SHOP lalu pilih kategori SKILL. Tiap protagonis punya skill KHAS sendiri.');
- if(U.tab=='persona'){const ps=G.moves(ch,'persona',true);cards=kc('USER',C.n,'Protagonis &bull; memanggil persona untuk membantu','',1)+slotCard('persona','PERSONA')+(ps.length?ps.map((m,i)=>kc('0'+(i+1),(m.e||'')+' '+khas(m)+m.n,`${G.tLabel(m.t)} &bull; ${G.KIND[m.k]} &bull; ${m.sp} SP &bull; CD ${m.cd||0}`,(m.d?`<small>${m.d}</small>`:'')+eqBtn('persona',m),0,m.eq?'eq':'dim')).join(''):kc('--','BELUM ADA PERSONA','Beli iblis atau malaikat di tab SHOP, kategori PERSONA'))}
+ if(U.tab=='skill')cards=slotCard('skill','SKILL')+(ch=='altkael'?kc('\u{1F525}','\u2605 PHOENIX (BAWAAN)',`Pasif, SELALU AKTIF. Saat HP habis ia bangkit dengan ${Math.round(G.PHOENIX.heal*100)}% HP dan ATK/DEF naik tiap bangkit. Hanya ${G.PHOENIX.max}x per battle; setelah itu Alternate Kael gugur.`,'<button class="bb" disabled>SELALU AKTIF</button>',1,'eq'):'')+dtl+G.moves(ch,'skill',true).map(m=>{const pw=Math.round(m.pow*(1+.13*(l-1)));return pc({ic:kIc(m.k),nm:khas(m)+m.n,tag:'SKILL',stars:stars(pw),meta:`${m.sp} SP \u00b7 CD ${m.cd||0}`,btn:eqBtn('skill',m),cls:'c-skill '+(m.eq?'eq':'dim'),info:`<br>${kn(m.k)} \u2022 Power ${pw} \u2022 ${m.sp} SP \u2022 CD ${m.cd||0}<br>${m.d||''}`})}).join('')+kc('--','ATTACK / GUARD','ATTACK = ATK x 2 &bull; GUARD = DEF x2 dan +4 SP','',1)+kc('--','BELI SKILL BARU','Buka tab SHOP lalu pilih kategori SKILL. Tiap protagonis punya skill KHAS sendiri.','',1);
+ if(U.tab=='persona'){const ps=G.moves(ch,'persona',true).filter(m=>U.f=='all'||m.t==U.f);cards=kc('USER',C.n,'Protagonis &bull; memanggil persona untuk membantu','',1)+slotCard('persona','PERSONA')+flt()+dtl+(ps.length?ps.map(m=>pc({ic:m.e||'\u{1F300}',nm:khas(m)+m.n,tag:G.tLabel(m.t),stars:m.pow?stars(m.pow):'',meta:`${kn(m.k)} \u00b7 ${m.sp} SP`,btn:eqBtn('persona',m),cls:'c-'+(m.t||'awal')+' '+(m.eq?'eq':'dim'),info:`<br>${G.tLabel(m.t)} \u2022 ${kn(m.k)} \u2022 ${m.sp} SP \u2022 CD ${m.cd||0}<br>${m.d||''}`})).join(''):kc('--','BELUM ADA PERSONA','Beli iblis atau malaikat di tab SHOP, kategori PERSONA','',1))}
+ /* ----- ARCANA: ultimate kartu Tarot & Remi (lihat arcana.js). Satu Arcana hanya bisa dibawa satu karakter ----- */
+ if(U.tab=='arcana')cards=G.arcana?G.arcana.hubCards(ch,kc,bar):kc('--','ARCANA','arcana.js belum dimuat. Pastikan urutan script: Battle.js, arcana.js, main.js.','',1);
  if(U.tab=='shop'){U.sc=U.sc||'item';const o=G.own(ch),cat=`<div style="display:flex;gap:8px;flex-wrap:wrap">${[['item','ITEM'],['skill','SKILL'],['persona','PERSONA']].map(([k,t])=>`<button class="bb ${k==U.sc?'on':''}" data-sc="${k}" ${k==U.sc?'style="outline:3px solid #fff"':''}>${t}</button>`).join('')}</div>`;
   const buy=(has,attr,id)=>has?'<button class="bb" disabled>DIMILIKI</button>':`<button class="bb" ${attr}="${id}">BELI</button>`;
   /* skill/persona khas karakter ini tampil paling atas; milik karakter lain disembunyikan */
   const vis=x=>!x.reward&&(!x.only||x.only.includes(ch)),srt=(a,b)=>(b.only&&b.only.includes(ch)?1:0)-(a.only&&a.only.includes(ch)?1:0);
   cards=kc('--','SHOP &bull; '+C.n,`Skill dan persona dibeli untuk protagonis ini &bull; \u00a5 ${S.yen}`,cat,1);
-  if(U.sc=='item')cards+=SHOP.map((x,i)=>kc(String(i+1).padStart(2,'0'),x[0],`${x[4]} &bull; Harga ${x[1]}\u00a5 &bull; Item kamu: ${S[x[3]]||0}`,`<small>${x[5]}</small><button class="bb" data-b="${i}">BELI</button>`)).join('');
-  if(U.sc=='skill')cards+=G.SKILLS.filter(vis).sort(srt).map((x,i)=>kc('0'+(i+1),khas(x)+x.n,`${G.KIND[x.k]} &bull; Power ${x.pow||'-'} &bull; ${x.sp} SP &bull; CD ${x.cd||0} &bull; Harga ${x.price}\u00a5`,`<small>${x.d}</small>`+buy(o.skl.includes(x.id),'data-bs',x.id),0,khas(x)?'eq':'')).join('');
-  if(U.sc=='persona')cards+=G.PERSONAS.filter(vis).sort(srt).map((x,i)=>kc('0'+(i+1),x.e+' '+khas(x)+x.n,`${G.tLabel(x.t)} &bull; ${G.KIND[x.k]} &bull; Power ${x.pow||'-'} &bull; ${x.sp} SP &bull; CD ${x.cd||0} &bull; Harga ${x.price}\u00a5`,`<small>${x.d}</small>`+buy(o.per.includes(x.id),'data-bp',x.id),0,khas(x)?'eq':'')).join('')}
- if(U.tab=='dungeon'){const dg=S.dg||{};cards=kc('--','DUNGEON &bull; ARCHIVE DEPTHS',`Lawan musuh berlantai-lantai untuk EXP, Yen, dan item. Setiap lantai selesai kamu boleh mundur membawa hadiah. Kalah = hadiah dungeon yang belum diambil hangus. Rekor Jurang Hampa: lantai ${dg.best||0} &bull; Dungeon tuntas: ${dg.clears||0}x`,'',1)+G.DUNGEONS.map((D,i)=>{const lock=S.ch<D.need;return kc('0'+(i+1),D.e+' '+D.n,`${D.d} &bull; ${D.floors==Infinity?'Tanpa batas lantai':D.floors+' lantai'} &bull; ${lock?'\u{1F512} Buka setelah Chapter '+D.need+' selesai':'Terbuka'}`,`<button class="bb" ${lock?'disabled':''} data-dg="${D.id}">${lock?'TERKUNCI':'MASUK'}</button>`,0,lock?'dim':'')}).join('')}
+  if(U.sc=='persona')cards+=flt();
+  cards+=dtl;
+  if(U.sc=='item')cards+=SHOP.map((x,i)=>pc({ic:IIC[x[3]]||'\u{1F381}',nm:x[0],tag:'ITEM',meta:`${x[1]}\u00a5 \u00b7 punya ${S[x[3]]||0}`,btn:`<button class="bb" data-b="${i}">BELI</button>`,cls:'c-item',info:`<br>${x[4]} \u2022 Harga ${x[1]}\u00a5 \u2022 Item kamu: ${S[x[3]]||0}<br>${x[5]}`})).join('');
+  if(U.sc=='skill')cards+=G.SKILLS.filter(vis).sort(srt).map(x=>pc({ic:kIc(x.k),nm:khas(x)+x.n,tag:'SKILL',stars:x.pow?stars(x.pow):'',meta:`${x.sp} SP \u00b7 ${x.price}\u00a5`,btn:buy(o.skl.includes(x.id),'data-bs',x.id),cls:'c-skill '+(khas(x)?'eq':''),info:`<br>${kn(x.k)} \u2022 Power ${x.pow||'-'} \u2022 ${x.sp} SP \u2022 CD ${x.cd||0} \u2022 Harga ${x.price}\u00a5<br>${x.d||''}`})).join('');
+  if(U.sc=='persona')cards+=G.PERSONAS.filter(vis).filter(x=>U.f=='all'||x.t==U.f).sort(srt).map(x=>pc({ic:x.e||'\u{1F300}',nm:khas(x)+x.n,tag:G.tLabel(x.t),stars:x.pow?stars(x.pow):'',meta:`${x.sp} SP \u00b7 ${x.price}\u00a5`,btn:buy(o.per.includes(x.id),'data-bp',x.id),cls:'c-'+(x.t||'awal')+' '+(khas(x)?'eq':''),info:`<br>${G.tLabel(x.t)} \u2022 ${kn(x.k)} \u2022 Power ${x.pow||'-'} \u2022 ${x.sp} SP \u2022 CD ${x.cd||0} \u2022 Harga ${x.price}\u00a5<br>${x.d||''}`})).join('')}
+ if(U.tab=='dungeon'){const dg=S.dg||{};cards=kc('--','DUNGEON &bull; ARCHIVE DEPTHS',`Lawan musuh berlantai-lantai untuk EXP, Yen, dan item. Setiap lantai selesai kamu boleh mundur membawa hadiah. Kalah = hadiah dungeon yang belum diambil hangus. Rekor Jurang Hampa: lantai ${dg.best||0} &bull; Dungeon tuntas: ${dg.clears||0}x`,'',1)+dtl+G.DUNGEONS.map(D=>{const lock=S.ch<D.need;return pc({ic:D.e,nm:D.n,tag:D.floors==Infinity?'\u221E LANTAI':D.floors+' LANTAI',meta:lock?'\u{1F512} Buka setelah Ch '+D.need:'Terbuka',btn:`<button class="bb" ${lock?'disabled':''} data-dg="${D.id}">${lock?'TERKUNCI':'MASUK'}</button>`,cls:'c-dg '+(lock?'dim':'eq'),info:`<br>${D.d}<br>${D.floors==Infinity?'Tanpa batas lantai':D.floors+' lantai'} \u2022 ${lock?'Buka setelah Chapter '+D.need+' selesai':'Terbuka'}`})}).join('')}
  if(U.tab=='side'){const all=G.SIDE.slice().sort((a,b)=>(a.after||0)-(b.after||0)),dn=all.filter(x=>S.side[x.id]).length,av=all.filter(x=>!S.side[x.id]&&S.ch>=(x.after||0)).length;
-  cards=kc('--','SEMUA SIDE CHAPTER',`Selesai ${dn}/${all.length} &bull; Tersedia ${av} &bull; Terkunci ${all.length-dn-av}. Side chapter terbuka seiring kamu menamatkan chapter utama.`,'',1)+all.map((x,i)=>{
+  cards=kc('--','SEMUA SIDE CHAPTER',`Selesai ${dn}/${all.length} &bull; Tersedia ${av} &bull; Terkunci ${all.length-dn-av}. Side chapter terbuka seiring kamu menamatkan chapter utama.`,'',1)+dtl+all.map(x=>{
    const d=!!S.side[x.id],lock=!d&&S.ch<(x.after||0),kind=x.boss?'BOSS':x.elite?'MINI BOSS':`${x.n||1} musuh`,
-    st=d?'\u2713 SELESAI':lock?'\u{1F512} Buka setelah Chapter '+x.after+' selesai':'TERSEDIA',
-    rw=x.rw?` &bull; Hadiah \u00a5${x.rw.yen||0}`+(x.rw.items?` + ${x.rw.items} Potion`:'')+(x.rw.sp?` + ${x.rw.sp} SP Drink`:''):'';
-   return kc(String(i+1).padStart(2,'0'),x.t,`${st} &bull; ${kind}${rw}`,d||lock?`<button class="bb" disabled>${d?'SELESAI':'TERKUNCI'}</button>`:`<button class="bb" data-s="${x.id}">MAIN</button>`,0,d||lock?'dim':'eq')}).join('')}
+    st=d?'\u2713 SELESAI':lock?'\u{1F512} Ch '+x.after:'TERSEDIA',
+    rw=x.rw?`Hadiah \u00a5${x.rw.yen||0}`+(x.rw.items?` + ${x.rw.items} Potion`:'')+(x.rw.sp?` + ${x.rw.sp} SP Drink`:''):'';
+   return pc({ic:x.boss?'\u{1F479}':x.elite?'\u{1F480}':'\u{1F4D6}',nm:x.t,tag:kind,meta:st,btn:d||lock?`<button class="bb" disabled>${d?'SELESAI':'TERKUNCI'}</button>`:`<button class="bb" data-s="${x.id}">MAIN</button>`,cls:'c-side '+(d||lock?'dim':'eq'),info:`<br>${st} \u2022 ${kind}<br>${rw}${lock?' \u2022 Buka setelah Chapter '+x.after+' selesai':''}`})}).join('')}
  if(U.tab=='chapter')cards=(done?kc('\u2605','TAMAT','Semua chapter utama sudah kamu selesaikan. Pakai PILIH CHAPTER untuk mengulang chapter mana pun, atau lanjut farming lewat Dungeon & Side Chapter.','<button class="bb" id="cs">PILIH CHAPTER</button><button class="bb" data-t="side">LIHAT SEMUA SIDE CHAPTER</button>',1):kc('01','CHAPTER '+(S.ch+1)+': '+c.t,`${epLabel(S.ch)?epLabel(S.ch)+' &bull; ':''}Stage ${S.st+1}/3 &bull; Boss: ${c.boss}`,'<button class="bb" id="cs">PILIH CHAPTER</button><button class="bb" data-t="side">LIHAT SEMUA SIDE CHAPTER ('+side2.length+' tersedia)</button>'))+side2.map((x,i)=>kc('S'+(i+1),x.t,'Side chapter'+(x.rw?` &bull; Hadiah \u00a5${x.rw.yen||0}`+(x.rw.items?` + ${x.rw.items} Potion`:''):''),`<button class="bb" data-s="${x.id}">MAIN</button>`)).join('');
- A().innerHTML=`<div class="wipe"></div><div class="hb"><div class="hbbg"></div><div class="hbt"><span class="hbk">${done?'TAMAT':`${epTag(S.ch)?epTag(S.ch)+' &bull; ':''}CH ${S.ch+1} &bull; ST ${S.st+1}/3`} &bull; ${G.DIFF[S.diff].n}</span><div class="tabs">${TABS.map(([k,t])=>`<button class="tb3 ${k==U.tab?'on':''}" data-t="${k}">${t}</button>`).join('')}</div><span class="yen">\u00a5 ${S.yen}</span></div><div class="hbm"><div class="hbs">${hd}${side}${por}</div><div class="hbp">${cards}</div><div class="wm">${TABS.find(x=>x[0]==U.tab)[1]}</div></div><div class="hbf"><button id="lg">${G.langName()}</button><button id="go">${done?'Ending':'Main Story'}</button><button id="sv">Save</button><button id="mn">Menu</button></div></div>`;
+ A().innerHTML=`<div class="wipe"></div><div class="hb"><div class="hbbg"></div><div class="hbt"><span class="hbk">${done?'TAMAT':`${epTag(S.ch)?epTag(S.ch)+' &bull; ':''}CH ${S.ch+1} &bull; ST ${S.st+1}/3`} &bull; ${G.DIFF[S.diff].n}</span><div class="tabs">${TABS.map(([k,t])=>`<button class="tb3 ${k==U.tab?'on':''}" data-t="${k}">${t}</button>`).join('')}</div><span class="yen">\u00a5 ${S.yen}</span></div><div class="hbm ${['skill','persona','shop','dungeon','side'].includes(U.tab)?'pgm':''}"><div class="hbs">${hd}${side}${por}</div><div class="hbp ${['skill','persona','shop','dungeon','side'].includes(U.tab)?'pg':''}">${cards}</div><div class="wm">${TABS.find(x=>x[0]==U.tab)[1]}</div></div><div class="hbf"><button id="lg">${G.langName()}</button><button id="go">${done?'Ending':'Main Story'}</button><button id="sv">Save</button><button id="mn">Menu</button></div></div>`;
+ G.pinTop&&G.pinTop();   /* menu/tab selalu rata atas */
  const q=(s,f)=>A().querySelectorAll(s).forEach(f);
- q('[data-t]',b=>b.onclick=()=>{U.tab=b.dataset.t;hub()});
+ q('[data-t]',b=>b.onclick=()=>{U.tab=b.dataset.t;U.f='all';hub()});
  q('.si',b=>b.onclick=()=>{const k=b.dataset.k;if(U.tab=='team'){if(k=='kael'||!S.lv[k])return;const i=S.party.indexOf(k);if(i>=0)S.party.splice(i,1);else if(S.party.length<4)S.party.push(k)}else U.sel=k;hub()});
  /* pasang / lepas skill & persona */
  q('[data-eq]',b=>b.onclick=()=>{const[kind,id]=b.dataset.eq.split(':'),r=G.toggleEq(ch,kind,id);if(!r.ok)alert(r.msg);else G.save();const sc=document.querySelector('#app .hbp'),y=sc?sc.scrollTop:0;hub();const n=document.querySelector('#app .hbp');if(n)n.scrollTop=y});
  /* beli: posisi scroll dipertahankan supaya daftar shop tidak loncat ke atas */
  const keep=f=>{const sc=document.querySelector('#app .hbp'),y=sc?sc.scrollTop:0;f();const n=document.querySelector('#app .hbp');if(n)n.scrollTop=y};
  q('[data-b]',b=>b.onclick=()=>{const x=SHOP[b.dataset.b];if(S.yen>=x[1]){S.yen-=x[1];S[x[3]]=(S[x[3]]||0)+x[2];G.save();keep(hub)}else alert('Yen tidak cukup')});
- q('[data-sc]',b=>b.onclick=()=>{U.sc=b.dataset.sc;hub()});
+ q('[data-sc]',b=>b.onclick=()=>{U.sc=b.dataset.sc;U.f='all';hub()});
+ q('[data-f]',b=>b.onclick=()=>{U.f=b.dataset.f;keep(hub)});
+ /* kartu: arahkan kursor / klik untuk melihat detail di panel atas */
+ q('.pc',e=>{const sh=()=>{const d=$('dtl');if(d)d.innerHTML=INFO[+e.dataset.i]};e.onmouseenter=sh;e.onclick=sh});
+ /* tab ARCANA: beli / bawa / lepas / pindahkan (satu Arcana hanya untuk satu karakter) */
+ if(G.arcana)G.arcana.hubBind(q,ch,()=>keep(hub));
  q('[data-bs]',b=>b.onclick=()=>{const x=G.SKILLS.find(v=>v.id==b.dataset.bs),o=G.own(ch);if(!x||o.skl.includes(x.id)||(x.only&&!x.only.includes(ch)))return;if(S.yen>=x.price){S.yen-=x.price;o.skl.push(x.id);G.save();keep(hub)}else alert('Yen tidak cukup')});
  q('[data-bp]',b=>b.onclick=()=>{const x=G.PERSONAS.find(v=>v.id==b.dataset.bp),o=G.own(ch);if(!x||o.per.includes(x.id)||(x.only&&!x.only.includes(ch)))return;if(S.yen>=x.price){S.yen-=x.price;o.per.push(x.id);G.save();keep(hub)}else alert('Yen tidak cukup')});
  /* side chapter: pakai G.fight supaya kemenangan atas Kael Alternate tercatat */
